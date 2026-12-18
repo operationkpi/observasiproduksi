@@ -241,7 +241,7 @@ const $=id=>document.getElementById(id);
 const S={jobs:{},jobOrder:[],names:[],sat:[],rm:[],rows:[],mine:{},pcap:2000,belah:273,istA:780,istB:840,lastRow:4,rk:[],jk:[],per:[],who:"",kf:"Semua",q:""};
 let busy=false;
 /* ---------- server + login Google (sama seperti StokPas) ---------- */
-const API_URL="PASTE_WEB_APP_URL";   // https://script.google.com/macros/s/.../exec
+const API_URL="https://script.google.com/macros/s/AKfycby0rAuwX7OHF_Od4hSwl-ObyZ18AStyVVF8E2Tp6KAKCeFAqqkHBMtA4EfZYGw4a97U/exec";   // https://script.google.com/macros/s/.../exec
 const CLIENT_ID="504185838603-hnatj6j8iaqldfai0uv8p1l3jgrs5v6l.apps.googleusercontent.com";
 let idTok="",tokExp=0,tokWait=[],gisInit=false;
 function jwtPart(t){try{const p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(p))));}catch(e){return {};}}
