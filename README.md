@@ -1,4 +1,4 @@
-# Observasi Produksi (web)
+# Pantau.in: Observasi Produksi (web)
 
 Web untuk sheet **Data Observasi Produksi**. Cara kerjanya sama seperti StokPas:
 halaman `index.html` ada di GitHub Pages, sedangkan `apps-script/Code.gs` membaca dan menulis sheet.
