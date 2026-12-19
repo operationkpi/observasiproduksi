@@ -148,11 +148,13 @@ textarea{min-height:56px;resize:vertical}
 .login h1{font-size:32px;margin:0}
 #signout{flex:none}@media(max-width:700px){#who{display:none}}
 [hidden]{display:none!important}
+.lockup{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid #eceef1}.lockup img{width:72px;height:72px;flex:none}.lockup .wm{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1;color:#101318}.wm span,.brand span b{color:#d9820f}.lockup .tag{font-size:13px;color:#66707c;margin-top:6px;font-weight:600}
+.brand.hb img{width:38px;height:38px}.brand.hb>span{display:flex;flex-direction:column;line-height:1.1}.brand.hb .hn{font-size:21px;font-weight:800;letter-spacing:-.4px}.brand.hb small{font-size:10.5px;font-weight:600;color:#66707c}
 </style>
 </head>
 <body>
 <div class="top"><div class="in">
-  <div class="brand"><img src="logo.svg" alt=""><span>Pantau.in</span></div>
+  <div class="brand hb"><img src="logo.svg" alt=""><span><span class="hn">Pantau<b>.in</b></span><small>Observasi Produksi · PT KPI</small></span></div>
   <nav class="pills" id="nav" aria-label="Menu">
     <a href="#input">Input data</a><a href="#ringkasan">Ringkasan</a><a href="#papan">Papan kerja</a><a href="#karyawan">Karyawan</a>
   </nav>
@@ -160,7 +162,7 @@ textarea{min-height:56px;resize:vertical}
 </div></div>
 
 <section class="login" id="login" hidden>
-  <div class="panel"><div class="brand"><img src="logo.svg" alt=""><span>Pantau.in</span></div>
+  <div class="panel"><div class="lockup"><img src="logo.svg" alt=""><div><div class="wm">Pantau<span>.in</span></div><div class="tag">Observasi Produksi PT Kelola Pangan Indonesia</div></div></div>
   <p class="sub" style="margin:0">Observasi produksi</p>
   <h1>Masuk dulu</h1><p class="sub">Login dengan akun Google yang terdaftar di tab Users pada sheet Data Observasi Produksi.</p>
   <div id="gbtn"></div><p class="sub" id="lmsg" role="status"></p></div>
