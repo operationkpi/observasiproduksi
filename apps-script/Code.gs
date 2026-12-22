@@ -4,7 +4,7 @@
  * isi Script property OAUTH_CLIENT_ID, lalu Deploy > New deployment > Web app
  * (Execute as: Me, Who has access: Anyone).
  * Setiap permintaan wajib membawa login Google. Semua akun Google boleh masuk.
- * @OnlyCurrentDoc
+ * Menu Temuan QC memakai sheet terpisah dan menyimpan foto ke Drive, jadi script ini perlu izin Sheets dan Drive.
  */
 const TAB = 'Data Observasi';
 
@@ -98,12 +98,122 @@ function clearObs(row, token, email) {
 }
 
 // =====================================================================
+// TEMUAN QC & KOMPLAIN PELANGGAN (sheet terpisah)
+// Kolom A (No. Laporan) dan W (Lama Penanganan) berisi rumus, tidak pernah ditulis.
+// Nama dan kontak konsumen (kolom D dan E pada komplain) tidak pernah dikirim ke web.
+// =====================================================================
+const TQ_ID = '1xbH65-Q2Aa62-QXMa9LX1UyxzdEOVYCMeOL7eQCifEo';
+const TQ_TAB = 'Input Temuan & Komplain', TQ_PIL = 'Daftar Pilihan', TQ_FOLDER = 'Foto Temuan QC (Pantau.in)';
+
+function tqSheet_() { return SpreadsheetApp.openById(TQ_ID).getSheetByName(TQ_TAB); }
+/** Daftar Pilihan apa adanya (ada pilihan yang berakhiran spasi, dropdown sheet meminta teks yang sama persis). */
+function tqPilihan_(ss) {
+  const v = ss.getSheetByName(TQ_PIL).getRange('A2:G21').getDisplayValues();
+  const col = i => v.map(r => r[i]).filter(x => x.trim());
+  return { satuan: col(0), kategori: col(1), parah: col(2), sebab: col(3), status: col(4), pic: col(5), jenis: col(6) };
+}
+function tqPick_(list, v, label, wajib) {
+  v = String(v == null ? '' : v).trim();
+  if (!v) { if (wajib) throw new Error(label + ' wajib diisi.'); return ''; }
+  const hit = list.filter(x => x.trim() === v)[0];
+  if (hit === undefined) throw new Error(label + ' tidak ada di Daftar Pilihan: ' + v.slice(0, 60));
+  return hit;
+}
+function tqDate_(s, label, wajib) {
+  s = String(s || '');
+  if (!s) { if (wajib) throw new Error(label + ' wajib diisi.'); return ''; }
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) throw new Error(label + ' tidak valid.');
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+
+function getTemuan() {
+  const ss = SpreadsheetApp.openById(TQ_ID), sh = ss.getSheetByName(TQ_TAB);
+  const rows = sh.getRange(4, 1, sh.getMaxRows() - 3, 24).getDisplayValues().filter(r => r[2]);
+  rows.forEach(r => { if (r[1].trim() !== 'Temuan QC') r[3] = ''; r[4] = ''; });
+  const p = tqPilihan_(ss), out = {};
+  Object.keys(p).forEach(k => { out[k] = p[k].map(x => x.trim()); });
+  return { rows: rows, pilihan: out };
+}
+
+function tqFoto_(dataUrl, nama) {
+  if (!dataUrl) return null;
+  const m = String(dataUrl).match(/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/);
+  if (!m || m[1].length > 4e6) throw new Error('Foto tidak valid atau terlalu besar.');
+  const it = DriveApp.getFoldersByName(TQ_FOLDER);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(TQ_FOLDER);
+  const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', nama + '.jpg'));
+  // Sama seperti foto yang sudah ada di sheet: bisa dibuka lewat link.
+  try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+  return f;
+}
+
+function saveTemuan(rec) {
+  rec = rec || {};
+  const ss = SpreadsheetApp.openById(TQ_ID), sh = ss.getSheetByName(TQ_TAB), p = tqPilihan_(ss);
+  const jenis = tqPick_(p.jenis, rec.jenis, 'Jenis laporan', true), kom = jenis.trim() !== 'Temuan QC';
+  const wajib = (v, l, max) => { const s = str_(v, max).trim(); if (!s) throw new Error(l + ' wajib diisi.'); return s; };
+  const row = [
+    jenis, tqDate_(rec.tgl, 'Tanggal', true), kom ? str_(rec.area, 120) : wajib(rec.area, 'Area temuan', 120),
+    kom ? str_(rec.kontak, 200).replace(/^0/, "'0") : '', wajib(rec.produk, 'Nama produk', 120), str_(rec.batch, 80),
+    numOrBlank_(rec.jml), tqPick_(p.satuan, rec.sat, 'Satuan'), tqPick_(p.kategori, rec.kat, 'Kategori temuan', true),
+    wajib(rec.uraian, 'Uraian temuan', 1500), tqPick_(p.parah, rec.parah, 'Tingkat keparahan', true),
+    str_(rec.sebab, 1500), tqPick_(p.sebab, rec.ksebab, 'Kategori penyebab'), '', '',
+    str_(rec.segera, 1500), str_(rec.lanjut, 1500), tqPick_(p.pic, rec.pic, 'PIC'),
+    tqDate_(rec.target, 'Target selesai'), tqPick_(p.status, 'Open', 'Status'), ''
+  ];
+  const cap = rec.tgl + ' ' + String(rec.produk).replace(/[^\w .-]/g, '').slice(0, 40), foto = [];
+  const lock = LockService.getScriptLock();
+  try {
+    foto.push(tqFoto_(rec.flabel, 'Label ' + cap)); foto.push(tqFoto_(rec.ftemuan, 'Temuan ' + cap));
+    if (foto[0]) row[13] = foto[0].getUrl();
+    if (foto[1]) row[14] = foto[1].getUrl();
+    lock.waitLock(20000);
+    const v = sh.getRange(4, 2, sh.getMaxRows() - 3, 21).getDisplayValues();
+    let last = 3;
+    v.forEach((r, i) => { if (r.join('').trim()) last = 4 + i; });
+    const r = last + 1;
+    if (r > sh.getMaxRows()) throw new Error('Sheet Temuan QC penuh. Tambah baris di sheet dulu.');
+    sh.getRange(r, 2, 1, 21).setValues([row]);
+    sh.getRange(r, 24).setValue(str_(rec.ket, 500));
+    SpreadsheetApp.flush();
+    return { no: sh.getRange(r, 1).getDisplayValue(), row: r };
+  } catch (e) {
+    foto.forEach(f => { if (f) f.setTrashed(true); });
+    throw e;
+  } finally { lock.releaseLock(); }
+}
+
+/** Memperbarui tindak lanjut (kolom Q sampai V) pada laporan dengan nomor itu. */
+function updateTemuan(no, v) {
+  v = v || {};
+  const ss = SpreadsheetApp.openById(TQ_ID), sh = ss.getSheetByName(TQ_TAB), p = tqPilihan_(ss);
+  const status = tqPick_(p.status, v.status, 'Status'), selesai = tqDate_(v.selesai, 'Tanggal selesai', status.trim() === 'Selesai');
+  const isi = [str_(v.segera, 1500), str_(v.lanjut, 1500), tqPick_(p.pic, v.pic, 'PIC'), tqDate_(v.target, 'Target selesai'), status, selesai];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const a = sh.getRange(4, 1, sh.getMaxRows() - 3, 3).getValues();
+    let i = -1;
+    if (no) a.forEach((r, k) => { if (r[0] === no) i = k; });
+    if (i < 0) throw new Error('Laporan ' + String(no).slice(0, 20) + ' tidak ditemukan. Muat ulang halaman.');
+    if (selesai && a[i][2] instanceof Date && selesai < a[i][2]) throw new Error('Tanggal selesai tidak boleh sebelum tanggal laporan.');
+    sh.getRange(4 + i, 17, 1, 6).setValues([isi]);
+    SpreadsheetApp.flush();
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+// =====================================================================
 // JSON API (sama seperti StokPas): token login Google dicek ke Google, semua akun Google boleh masuk.
 // =====================================================================
 const API_FNS = {
   getRanges: (a) => getRanges(a[0]),
   saveObs: (a, email) => saveObs(a[0], email),
-  clearObs: (a, email) => clearObs(a[0], a[1], email)
+  clearObs: (a, email) => clearObs(a[0], a[1], email),
+  getTemuan: () => getTemuan(),
+  saveTemuan: (a) => saveTemuan(a[0]),
+  updateTemuan: (a) => updateTemuan(a[0], a[1])
 };
 
 function doPost(e) {
@@ -157,6 +267,8 @@ function testSetup() {
     out.push('Cek login Google: OK (HTTP ' + r.getResponseCode() + ')');
   } catch (e) { out.push('Cek login Google: GAGAL ' + e.message); }
   try { getRanges(READ_OK); out.push('Baca sheet: OK'); } catch (e) { out.push('Baca sheet: GAGAL ' + e.message); }
+  try { out.push('Baca Temuan QC: OK (' + getTemuan().rows.length + ' laporan)'); } catch (e) { out.push('Baca Temuan QC: GAGAL ' + e.message); }
+  try { DriveApp.getFoldersByName(TQ_FOLDER).hasNext(); out.push('Drive foto: OK'); } catch (e) { out.push('Drive foto: GAGAL ' + e.message); }
   out.push('Akses: semua akun Google');
   out.push('Pemilik: ' + Session.getEffectiveUser().getEmail());
   Logger.log(out.join('\n'));

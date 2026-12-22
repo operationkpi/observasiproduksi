@@ -5,10 +5,16 @@ halaman `index.html` ada di GitHub Pages, sedangkan `apps-script/Code.gs` membac
 
 Alamat web: **https://operationkpi.github.io/observasiproduksi/**
 
-Menu: Input data (default), Ringkasan, Papan kerja, Karyawan.
+Menu: Input data (default), Ringkasan, Papan kerja, Karyawan, Temuan QC.
 Web hanya menulis kolom input di tab Data Observasi (A:C, E:F, I:O) pada baris kosong berikutnya.
 Kolom rumus, Master, Rekap dan Job Load tidak pernah diubah. Tombol Hapus hanya untuk data yang baru
 disimpan oleh orang yang sama, maksimal 1 jam.
+
+Menu **Temuan QC** memakai sheet lain, **Form Temuan QC & Komplain Pelanggan** (`TQ_ID` di `Code.gs`).
+Web menambah laporan baru di baris kosong berikutnya dan memperbarui kolom tindak lanjut (Q sampai V).
+Kolom rumus A dan W tidak pernah ditulis. Pilihan dropdown diambil dari tab Daftar Pilihan.
+Nama dan kontak konsumen pada komplain tidak dikirim ke web, hanya bisa dilihat di sheet.
+Foto disimpan di folder Drive "Foto Temuan QC (Pantau.in)" milik pemilik script dan bisa dibuka lewat link.
 
 ## 1. Siapa yang boleh masuk
 Semua akun Google boleh login dan memakai web. Tab `Users` tidak dipakai lagi.
@@ -32,6 +38,8 @@ Di `index.html`, cari `API_URL` di bagian atas script, lalu tempel Web app URL t
 (atau kirim URL-nya ke Claude). GitHub Pages memperbarui halaman dalam 1-2 menit.
 
 ## Perubahan nanti
+- Kalau `Code.gs` baru butuh izin tambahan, jalankan `testSetup` dan izinkan akses SEBELUM membuat versi baru.
+  Kalau tidak, seluruh web berhenti sampai izin diberikan.
 - Server: tempel `Code.gs` baru, lalu **Deploy > Manage deployments > Edit (pensil) > Version: New version > Deploy**. URL tetap sama.
 - Halaman: ganti `index.html` di repo, pertahankan nilai `API_URL`.
 
