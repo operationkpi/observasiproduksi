@@ -10,10 +10,8 @@ Web hanya menulis kolom input di tab Data Observasi (A:C, E:F, I:O) pada baris k
 Kolom rumus, Master, Rekap dan Job Load tidak pernah diubah. Tombol Hapus hanya untuk data yang baru
 disimpan oleh orang yang sama, maksimal 1 jam.
 
-## 1. Tab Users (di sheet Data Observasi Produksi)
-1. Tambah tab bernama `Users`.
-2. Isi `Email` di A1, lalu satu email Google per baris mulai A2 untuk orang yang boleh memakai web.
-3. Pemilik Apps Script selalu boleh masuk walau tidak ada di daftar.
+## 1. Siapa yang boleh masuk
+Semua akun Google boleh login dan memakai web. Tab `Users` tidak dipakai lagi.
 
 ## 2. Pasang Apps Script (satu kali)
 1. Buka sheet Data Observasi Produksi dengan akun pemilik, lalu **Extensions > Apps Script**.
@@ -39,6 +37,6 @@ Di `index.html`, cari `API_URL` di bagian atas script, lalu tempel Web app URL t
 
 ## Keamanan
 - URL Apps Script terlihat di kode halaman, tapi server hanya menjawab permintaan yang membawa login Google
-  yang masih berlaku dari email di tab Users.
+  yang masih berlaku. Semua akun Google diterima, jadi siapa pun yang tahu alamat web bisa membaca dan menambah data.
 - Server hanya mau membaca range yang sudah ditentukan di `Code.gs`, dan hanya menulis kolom input.
 - Script berjalan sebagai pemilik, jadi staff tidak perlu akses edit ke sheet.

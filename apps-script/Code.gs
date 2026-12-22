@@ -3,8 +3,7 @@
  * Pasang di sheet "Data Observasi Produksi": Extensions > Apps Script, tempel file ini,
  * isi Script property OAUTH_CLIENT_ID, lalu Deploy > New deployment > Web app
  * (Execute as: Me, Who has access: Anyone).
- * Setiap permintaan wajib membawa login Google. Email harus ada di tab "Users" kolom A
- * (pemilik script selalu boleh).
+ * Setiap permintaan wajib membawa login Google. Semua akun Google boleh masuk.
  * @OnlyCurrentDoc
  */
 const TAB = 'Data Observasi';
@@ -34,7 +33,8 @@ function getRanges(list) {
   return out;
 }
 
-function str_(v, max) { return String(v == null ? '' : v).slice(0, max || 200); }
+// Teks berawalan = atau + diberi tanda ' supaya tidak menjadi rumus di sheet.
+function str_(v, max) { return String(v == null ? '' : v).slice(0, max || 200).replace(/^\s*[=+]/, "'$&"); }
 function numOrBlank_(v) {
   if (v === '' || v == null) return '';
   const n = Number(v);
@@ -98,7 +98,7 @@ function clearObs(row, token, email) {
 }
 
 // =====================================================================
-// JSON API (sama seperti StokPas): token login Google dicek ke Google, email harus ada di tab Users.
+// JSON API (sama seperti StokPas): token login Google dicek ke Google, semua akun Google boleh masuk.
 // =====================================================================
 const API_FNS = {
   getRanges: (a) => getRanges(a[0]),
@@ -142,20 +142,9 @@ function verifyToken_(tok) {
   cache.put(key, email, Math.min(exp - now - 30, 3000));
   return email;
 }
-// Tab Users: A Email (judul di baris 1). Disimpan sementara 5 menit.
+// Semua akun Google yang emailnya terverifikasi boleh masuk (tab Users tidak dipakai lagi).
 function isAllowed_(email) {
-  email = String(email || '').toLowerCase();
-  if (!email) return false;
-  if (email === String(Session.getEffectiveUser().getEmail()).toLowerCase()) return true;
-  const cache = CacheService.getScriptCache();
-  let list = cache.get('users');
-  if (list === null) {
-    const sh = SpreadsheetApp.getActive().getSheetByName('Users');
-    const n = sh ? sh.getLastRow() - 1 : 0;
-    list = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]).trim().toLowerCase()).filter(String).join('\n') : '';
-    cache.put('users', list, 300);
-  }
-  return list.split('\n').indexOf(email) >= 0;
+  return !!String(email || '').trim();
 }
 
 // Jalankan sekali dari editor Apps Script (pilih testSetup, klik Run, izinkan semua).
@@ -168,8 +157,7 @@ function testSetup() {
     out.push('Cek login Google: OK (HTTP ' + r.getResponseCode() + ')');
   } catch (e) { out.push('Cek login Google: GAGAL ' + e.message); }
   try { getRanges(READ_OK); out.push('Baca sheet: OK'); } catch (e) { out.push('Baca sheet: GAGAL ' + e.message); }
-  const sh = SpreadsheetApp.getActive().getSheetByName('Users');
-  out.push('Tab Users: ' + (sh ? Math.max(sh.getLastRow() - 1, 0) + ' email' : 'TIDAK ADA (hanya pemilik yang bisa login)'));
+  out.push('Akses: semua akun Google');
   out.push('Pemilik: ' + Session.getEffectiveUser().getEmail());
   Logger.log(out.join('\n'));
   return out.join('\n');
