@@ -142,6 +142,35 @@ textarea{min-height:56px;resize:vertical}
 .calc span{display:block;font-size:12px;opacity:.9}
 .calc b{font-size:26px;font-weight:700}
 .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+/* temuan qc */
+.tq-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:14px;padding:14px 16px;cursor:pointer}
+.tq-row:hover{box-shadow:inset 0 0 0 2px var(--line)}
+.tq-row[aria-expanded=true]{border-radius:14px 14px 0 0}
+.tq-row .t{font-weight:700;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.tq-row .d{font-size:13px;color:var(--mut)}
+.tq-row .r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:220px}
+@media(max-width:600px){.tq-row{grid-template-columns:minmax(0,1fr)}.tq-row .r{justify-content:flex-start;max-width:none}}
+.tq-list{display:grid;gap:10px}
+.tq-det{background:var(--card);border-radius:0 0 14px 14px;padding:4px 16px 16px;border-top:1px solid var(--line)}
+.tq-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:12px 0}
+.tq-dl dt{font-size:12px;font-weight:600;color:var(--mut)}.tq-dl dd{margin:0;font-size:15px;overflow-wrap:anywhere;white-space:pre-line}
+.tq-dl .none{color:var(--mut)}
+@media(max-width:600px){.tq-dl{grid-template-columns:minmax(0,1fr)}}
+.tq-up{background:var(--sunk);border-radius:12px;padding:14px}.tq-up h3{margin:0 0 10px;font-size:15px}
+.tq-up input,.tq-up select,.tq-up textarea{background:var(--card)}
+.tq-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:900px){.tq-2{grid-template-columns:minmax(0,1fr)}}
+.tqb{display:grid;gap:10px;margin-top:10px}.tqb .l{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.tqb .l b{font-weight:700}.tqb .bar{height:8px;margin-top:4px}.tqb .bar i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
+.seg{display:inline-flex;background:var(--card);border-radius:99px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:transparent;color:var(--mut);border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
+.jl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jl button{font:inherit;font-weight:700;font-size:15px;text-align:left;color:var(--ink);background:var(--sunk);border:2px solid transparent;border-radius:12px;padding:10px 14px;cursor:pointer}
+.jl button small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.jl button[aria-pressed=true]{border-color:var(--blue);background:var(--card)}
+.fsec{grid-column:1/-1;margin:10px 0 0;font-size:16px;font-weight:700;color:var(--ink)}
+.ph2{display:flex;align-items:center;gap:10px;margin-top:6px}.ph2 img{width:64px;height:64px;object-fit:cover;border-radius:10px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .login{max-width:440px;margin:10vh auto;padding:0 16px}.login .panel{display:grid;gap:12px;padding:28px}
@@ -156,7 +185,7 @@ textarea{min-height:56px;resize:vertical}
 <div class="top"><div class="in">
   <div class="brand hb"><img src="logo.svg" alt=""><span><span class="hn">Pantau<b>.in</b></span><small>Observasi Produksi · PT KPI</small></span></div>
   <nav class="pills" id="nav" aria-label="Menu">
-    <a href="#input">Input data</a><a href="#ringkasan">Ringkasan</a><a href="#papan">Papan kerja</a><a href="#karyawan">Karyawan</a>
+    <a href="#input">Input data</a><a href="#ringkasan">Ringkasan</a><a href="#papan">Papan kerja</a><a href="#karyawan">Karyawan</a><a href="#temuan">Temuan QC</a>
   </nav>
   <span id="sync">Menyambung...</span><span id="who" class="sub" style="font-size:12px"></span><button type="button" class="btn ghost sm" id="signout">Keluar</button>
 </div></div>
@@ -173,6 +202,7 @@ textarea{min-height:56px;resize:vertical}
   <a href="#ringkasan" title="Ringkasan" aria-label="Ringkasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a>
   <a href="#papan" title="Papan kerja" aria-label="Papan kerja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></a>
   <a href="#karyawan" title="Karyawan" aria-label="Karyawan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></a>
+  <a href="#temuan" title="Temuan QC" aria-label="Temuan QC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19zM12 10v4.5M12 17.2v.1"/></svg></a>
   <a href="https://docs.google.com/spreadsheets/d/1Yal6QkY5r_9wiOJdrHCSih4MRR0F6AHQZHvDpGSTmcw/edit" target="_blank" rel="noopener" title="Buka Google Sheet" aria-label="Buka Google Sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></a>
 </aside>
 
@@ -235,6 +265,51 @@ textarea{min-height:56px;resize:vertical}
   </div>
   </div>
 </section>
+
+<section class="view" id="v-temuan">
+  <div class="head"><h1>Temuan QC</h1><div class="seg" id="tqseg" role="group" aria-label="Tampilan"><button type="button" data-t="daftar">Daftar</button><button type="button" data-t="rekap">Rekap</button><button type="button" data-t="input">+ Input</button></div></div>
+  <div id="tqmsg" role="status"></div>
+  <div id="tq-daftar">
+    <div class="tools"><label class="search"><span aria-hidden="true">⌕</span><input id="tqq" placeholder="Cari nomor, produk, uraian" aria-label="Cari laporan"></label><div class="chips" id="tqchips"></div></div>
+    <div class="tq-list" id="tqlist"></div>
+  </div>
+  <div id="tq-rekap" hidden>
+    <div class="kpis" id="tqkpi"></div>
+    <div class="row"><div class="panel"><h2>Kategori temuan</h2><div class="tqb" id="tqkat"></div></div><div class="panel"><h2>Kategori penyebab</h2><div class="tqb" id="tqsebab"></div></div></div>
+    <div class="tq-2"><div class="panel"><h2>Laporan masuk per bulan</h2><div class="tqb" id="tqbln"></div></div><div class="panel"><h2>Laporan per PIC</h2><div class="tqb" id="tqpic"></div></div></div>
+  </div>
+  <div id="tq-input" hidden>
+    <form class="panel" id="tqf" novalidate style="max-width:820px">
+    <div class="jl" id="tqjenis"><button type="button" data-j="Temuan QC">Temuan QC<small>Ditemukan di pabrik atau gudang</small></button><button type="button" data-j="Komplain Pelanggan">Komplain pelanggan<small>Laporan dari konsumen</small></button></div>
+    <div class="fg" style="margin-top:12px">
+      <label><span id="tq-tgl-l">Tanggal temuan</span><input type="date" id="tq-tgl"></label>
+      <label><span id="tq-area-l">Area temuan</span><input id="tq-area" autocomplete="off"></label>
+      <label class="full" id="tq-kontak-w" hidden>Kontak / alamat konsumen<input id="tq-kontak" autocomplete="off"></label>
+      <h2 class="fsec">Produk</h2>
+      <label class="full">Nama produk<input id="tq-produk" autocomplete="off" list="tqprod"></label>
+      <label>Kode batch / tanggal produksi<input id="tq-batch" autocomplete="off"></label>
+      <label>Jumlah terdampak<div class="q"><input type="number" id="tq-jml" inputmode="decimal" min="0" step="any"><select id="tq-sat" aria-label="Satuan"></select></div></label>
+      <h2 class="fsec">Temuan</h2>
+      <label>Kategori temuan<select id="tq-kat"></select></label>
+      <label>Tingkat keparahan<select id="tq-parah"></select></label>
+      <label class="full">Uraian temuan<textarea id="tq-uraian" rows="3"></textarea></label>
+      <label>Foto label produksi<input type="file" id="tq-flabel" accept="image/*"><span class="ph2" id="tq-flabel-p"></span></label>
+      <label>Foto temuan<input type="file" id="tq-ftemuan" accept="image/*"><span class="ph2" id="tq-ftemuan-p"></span></label>
+      <h2 class="fsec">Penyebab dan tindakan (boleh dilengkapi nanti)</h2>
+      <label>Kategori penyebab<select id="tq-ksebab"></select></label>
+      <label>PIC<select id="tq-pic"></select></label>
+      <label class="full">Penyebab (akar masalah)<textarea id="tq-sebab" rows="2"></textarea></label>
+      <label class="full">Tindakan segera<textarea id="tq-segera" rows="2"></textarea></label>
+      <label class="full">Tindakan selanjutnya (pencegahan)<textarea id="tq-lanjut" rows="2"></textarea></label>
+      <label>Target selesai<input type="date" id="tq-target"></label>
+      <label class="full">Keterangan (opsional)<textarea id="tq-ket" rows="2"></textarea></label>
+    </div>
+    <div class="btns"><button class="btn" type="submit" id="tqsave">Simpan laporan</button></div>
+    <div id="tqout" role="status" style="margin-top:10px"></div>
+    </form>
+  </div>
+</section>
+<datalist id="tqprod"></datalist>
 </main>
 </div>
 <datalist id="rmlist"></datalist><datalist id="prodlist"></datalist>
@@ -242,7 +317,7 @@ textarea{min-height:56px;resize:vertical}
 <script>
 {
 const SRV="Google Sheets",SID="1Yal6QkY5r_9wiOJdrHCSih4MRR0F6AHQZHvDpGSTmcw",TAB="'Data Observasi'";
-const VIEWS=["input","ringkasan","papan","karyawan"];
+const VIEWS=["input","ringkasan","papan","karyawan","temuan"];
 const BLN={jan:0,feb:1,mar:2,apr:3,mei:4,jun:5,jul:6,agu:7,agt:7,sep:8,okt:9,nov:10,des:11};
 const PAL=["#2f3fe0","#2c7a91","#e0483b","#1f9a62","#e08a14","#7d3c98","#c2185b","#00838f"];
 const $=id=>document.getElementById(id);
@@ -311,6 +386,7 @@ function route(){
   VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
   document.querySelectorAll("nav.pills a,.side a[href^='#']").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   if(v==="ringkasan")requestAnimationFrame(drawChart);
+  {const n=$("nav"),a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}
   window.scrollTo(0,0);
 }
 
@@ -341,7 +417,7 @@ function renderAll(){renderSum();renderRecent();renderBoard();renderPeople();}
 async function refresh(){await Promise.all([loadRows(),loadSum()]);renderAll();}
 async function loadAll(){
   if(busy)return;busy=true;$("reload").disabled=true;sync("Memuat data...");
-  try{await loadMaster();await refresh();S.loaded=true;$("gate").hidden=true;sync("Tersinkron "+new Date().toTimeString().slice(0,5));}
+  try{await loadMaster();await refresh();S.loaded=true;$("gate").hidden=true;loadTemuan();sync("Tersinkron "+new Date().toTimeString().slice(0,5));}
   catch(e){$("gate").hidden=false;$("gate").textContent=errText(e);sync("Belum tersambung");}
   finally{busy=false;$("reload").disabled=false;onChange();}
 }
@@ -527,6 +603,106 @@ async function undo(r,btn){
   catch(e){$("gate").hidden=false;$("gate").textContent="Gagal menghapus. "+errText(e);}
   finally{busy=false;}
 }
+
+/* ---------- temuan qc & komplain ----------
+   getTemuan() -> {rows:[[kolom A..X]], pilihan:{satuan,kategori,parah,sebab,status,pic}}
+   Nama dan kontak konsumen (kolom D/E pada Komplain Pelanggan) tidak dikirim server, hanya tersimpan di sheet. */
+const T={rows:[],pil:{},tab:"daftar",f:"Semua",q:"",open:"",jenis:"Temuan QC"};
+const C={no:0,jenis:1,tgl:2,area:3,produk:5,batch:6,jml:7,sat:8,kat:9,uraian:10,parah:11,sebab:12,ksebab:13,flabel:14,ftemuan:15,segera:16,lanjut:17,pic:18,target:19,status:20,selesai:21,lama:22,ket:23};
+const BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function cl(r,k){return String(r[C[k]]??"").trim();}
+function dmy(s){const m=String(s||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],m[2]-1,+m[1]):null;}
+function tglID(s){const d=dmy(s);return d?d.getDate()+" "+BL[d.getMonth()]+" "+d.getFullYear():String(s||"");}
+function isoOf(s){const d=dmy(s);return d?dkey(d):"";}
+function beres(r){return cl(r,"status")==="Selesai";}
+function telat(r){const d=dmy(cl(r,"target"));return !!d&&!beres(r)&&dkey(d)<todayIso();}
+function tqMsg(kind,t){const o=$("tqmsg");o.replaceChildren();if(t)o.append(el("div","msg "+kind,t));}
+async function loadTemuan(){
+  try{const v=await call("getTemuan");T.rows=v.rows||[];T.pil=v.pilihan||{};tqMsg();
+    const p=T.pil;fill($("tq-sat"),p.satuan||[],"Satuan");fill($("tq-kat"),p.kategori||[],"Pilih kategori");fill($("tq-parah"),p.parah||[],"Pilih tingkat");fill($("tq-ksebab"),p.sebab||[],"Belum diisi");fill($("tq-pic"),p.pic||[],"Belum ditentukan");
+    dl("tqprod",uniq(T.rows.map(r=>cl(r,"produk"))));renderT();}
+  catch(e){tqMsg("bad","Data Temuan QC belum bisa dimuat. "+errText(e));}
+}
+function tqTab(t){T.tab=t;["daftar","rekap","input"].forEach(x=>$("tq-"+x).hidden=x!==t);document.querySelectorAll("#tqseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));}
+function renderT(){renderTList();renderTRekap();}
+const TF={"Semua":()=>true,"Belum selesai":r=>!beres(r),"Lewat target":telat,"Selesai":beres,"Temuan QC":r=>cl(r,"jenis")==="Temuan QC","Komplain pelanggan":r=>cl(r,"jenis")==="Komplain Pelanggan"};
+function renderTList(){
+  const box=$("tqchips");box.replaceChildren();
+  Object.keys(TF).forEach(k=>{const b=el("button","chipb");b.type="button";b.setAttribute("aria-pressed",String(T.f===k));b.append(document.createTextNode(k),el("span","chip",String(T.rows.filter(TF[k]).length)));b.onclick=()=>{T.f=k;renderTList();};box.append(b);});
+  const q=T.q.toLowerCase(),L=$("tqlist");L.replaceChildren();
+  const list=T.rows.filter(TF[T.f]).filter(r=>!q||r.join(" ").toLowerCase().includes(q)).sort((a,b)=>(dmy(cl(b,"tgl"))||0)-(dmy(cl(a,"tgl"))||0));
+  if(!list.length){L.append(el("p","sub","Tidak ada laporan yang cocok."));return;}
+  list.forEach(r=>{
+    const no=cl(r,"no"),on=T.open===no,w=el("div"),b=el("button","tq-row");b.type="button";b.setAttribute("aria-expanded",String(on));
+    const st=cl(r,"status"),pr=cl(r,"parah"),lt=telat(r),x=el("div"),rt=el("div","r");
+    x.append(el("div","t",cl(r,"kat")+": "+(cl(r,"produk")||"tanpa nama produk")),el("div","d",[no,cl(r,"jenis"),tglID(cl(r,"tgl")),cl(r,"jenis")==="Temuan QC"?cl(r,"area"):"",beres(r)?"selesai dalam "+(cl(r,"lama")||0)+" hari":+cl(r,"lama")?"sudah "+cl(r,"lama")+" hari":"masuk hari ini"].filter(Boolean).join(" · ")));
+    if(pr)rt.append(el("span","chip "+(pr==="Tinggi"?"bad":pr==="Sedang"?"warn":""),"Keparahan "+pr.toLowerCase()));
+    rt.append(el("span","chip "+(st==="Selesai"?"ok":st==="Open"?"bad":st==="Proses"?"warn":""),st||"Status belum diisi"));if(lt)rt.append(el("span","chip bad","Lewat target"));
+    b.append(x,rt);b.onclick=()=>{T.open=on?"":no;renderTList();};w.append(b);if(on)w.append(detail(r));L.append(w);
+  });
+}
+function detail(r){
+  const d=el("div","tq-det"),g=el("dl","tq-dl"),kom=cl(r,"jenis")==="Komplain Pelanggan";
+  const add=(l,v,full)=>{const w=el("div",full?"full":"");w.append(el("dt",null,l));const dd=el("dd",v?null:"none");if(v instanceof Node)dd.append(v);else dd.textContent=v||"Belum diisi";w.append(dd);g.append(w);};
+  const foto=u=>{if(!/^https:\/\//.test(u))return u;const a=el("a",null,"Buka foto");a.href=u;a.target="_blank";a.rel="noopener";a.style.color="inherit";a.style.fontWeight="700";return a;};
+  const rapi=s=>s.replace(/ *\n */g," ");
+  add("Uraian temuan",rapi(cl(r,"uraian")),1);add("Penyebab (akar masalah)",rapi(cl(r,"sebab")),1);
+  if(kom)add("Nama dan kontak konsumen","Hanya dapat dilihat di Google Sheet");else add("Area temuan",cl(r,"area"));
+  add("Kategori penyebab",cl(r,"ksebab"));add("Kode batch / tanggal produksi",tglID(cl(r,"batch")));add("Jumlah terdampak",cl(r,"jml")?cl(r,"jml")+" "+cl(r,"sat"):"");
+  add("Foto label produksi",foto(cl(r,"flabel")));add("Foto temuan",foto(cl(r,"ftemuan")));
+  if(cl(r,"ket"))add("Keterangan",cl(r,"ket"),1);
+  d.append(g);
+  const f=el("form","tq-up");f.append(el("h3",null,"Tindak lanjut"));const fg=el("div","fg"),I={};
+  const fld=(k,l,node,full)=>{const w=el("label",full?"full":"",l);w.append(node);I[k]=node;fg.append(w);};
+  const inp=(t,v)=>{const i=el(t==="area"?"textarea":"input");if(t==="date")i.type="date";i.value=v;return i;};
+  const sel=(a,v,first)=>{const s=el("select");fill(s,v&&!a.includes(v)?a.concat(v):a,first);s.value=v;return s;};
+  fld("segera","Tindakan segera",inp("area",cl(r,"segera")),1);fld("lanjut","Tindakan selanjutnya (pencegahan)",inp("area",cl(r,"lanjut")),1);
+  fld("pic","PIC",sel(T.pil.pic||[],cl(r,"pic"),"Belum ditentukan"));fld("status","Status",sel(T.pil.status||[],cl(r,"status"),"Belum diisi"));
+  fld("target","Target selesai",inp("date",isoOf(cl(r,"target"))));fld("selesai","Tanggal selesai",inp("date",isoOf(cl(r,"selesai"))));
+  I.status.onchange=()=>{if(I.status.value==="Selesai"&&!I.selesai.value)I.selesai.value=todayIso();};
+  const bs=el("div","btns"),sv=el("button","btn","Simpan tindak lanjut");sv.type="submit";bs.append(sv);f.append(fg,bs);
+  f.onsubmit=async e=>{e.preventDefault();
+    if(I.status.value==="Selesai"&&!I.selesai.value){tqMsg("bad","Isi tanggal selesai dulu.");return;}
+    if(I.selesai.value&&I.selesai.value<isoOf(cl(r,"tgl"))){tqMsg("bad","Tanggal selesai tidak boleh sebelum tanggal laporan.");return;}
+    sv.disabled=true;sv.textContent="Menyimpan...";
+    try{const v={};for(const k in I)v[k]=I[k].value.trim();await call("updateTemuan",cl(r,"no"),v);await loadTemuan();tqMsg("ok","Tindak lanjut "+cl(r,"no")+" tersimpan.");}
+    catch(er){tqMsg("bad","Gagal menyimpan. "+errText(er));sv.disabled=false;sv.textContent="Simpan tindak lanjut";}
+    $("tqmsg").scrollIntoView({block:"center"});};
+  d.append(f);return d;
+}
+function bars(id,o){const b=$(id);b.replaceChildren();const e=Object.entries(o),m=Math.max(1,...e.map(x=>x[1]));if(!e.length)b.append(el("p","sub","Belum ada data."));
+  e.forEach(([k,n])=>{const w=el("div"),l=el("div","l"),t=el("div","bar"),i=el("i");l.append(el("span",null,k),el("b",null,String(n)));i.style.width=n/m*100+"%";t.append(i);w.title=k+": "+n+" laporan";w.append(l,t);b.append(w);});}
+function renderTRekap(){
+  const R=T.rows,b=R.filter(beres),qc=R.filter(TF["Temuan QC"]).length,cnt=(k,kosong)=>{const o={};R.forEach(r=>{const v=cl(r,k)||kosong;o[v]=(o[v]||0)+1;});return Object.fromEntries(Object.entries(o).sort((x,y)=>y[1]-x[1]));};
+  const avg=b.length?b.reduce((a,r)=>a+(num(cl(r,"lama"))||0),0)/b.length:null,ks=R.filter(r=>!cl(r,"status")).length;
+  const box=$("tqkpi");box.replaceChildren();
+  [["Total laporan",String(R.length),qc+" temuan QC · "+(R.length-qc)+" komplain","var(--blue)",""],["Belum selesai",String(R.length-b.length),ks?ks+" belum diisi statusnya":"","var(--dark)",""],["Lewat target",String(R.filter(telat).length),"dari yang belum selesai","var(--teal)",""],["Rata-rata penanganan",avg==null?"-":nf1.format(avg)+" hari","dari "+b.length+" laporan selesai","var(--yel)","y"]]
+    .forEach(([l,v,s,c,y])=>{const d=el("div","kpi"+(y?" y":""));d.style.background=c;d.append(el("span","l",l),el("span","v",v),el("span","s",s));box.append(d);});
+  bars("tqkat",cnt("kat","Belum diisi"));bars("tqsebab",cnt("ksebab","Belum diisi"));bars("tqpic",cnt("pic","Belum ditentukan"));
+  const m={};R.map(r=>dmy(cl(r,"tgl"))).filter(Boolean).sort((x,y)=>x-y).forEach(d=>{const k=BL[d.getMonth()]+" "+d.getFullYear();m[k]=(m[k]||0)+1;});bars("tqbln",m);
+}
+function tqJenis(j){T.jenis=j;const k=j==="Komplain Pelanggan";document.querySelectorAll("#tqjenis button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.j===j)));
+  $("tq-tgl-l").textContent=k?"Tanggal komplain":"Tanggal temuan";$("tq-area-l").textContent=k?"Nama konsumen":"Area temuan";$("tq-kontak-w").hidden=!k;}
+/* foto dikecilkan di HP supaya cepat terkirim */
+function kecil(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.8));};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Foto tidak bisa dibaca."));};i.src=u;});}
+const TP={};
+["flabel","ftemuan"].forEach(k=>$("tq-"+k).addEventListener("change",async e=>{const p=$("tq-"+k+"-p");p.replaceChildren();TP[k]="";const f=e.target.files[0];if(!f)return;
+  try{TP[k]=await kecil(f);const i=el("img");i.src=TP[k];i.alt="Foto terpilih";p.append(i);}catch(er){p.textContent=er.message;e.target.value="";}}));
+async function saveT(ev){ev.preventDefault();const o=$("tqout"),v=k=>$("tq-"+k).value.trim(),say=(c,t)=>{o.replaceChildren(el("div","msg "+c,t));};
+  const miss=[["tgl","tanggal"],["produk","nama produk"],["kat","kategori temuan"],["uraian","uraian temuan"],["parah","tingkat keparahan"]].filter(([k])=>!v(k)).map(x=>x[1]);
+  if(T.jenis==="Temuan QC"&&!v("area"))miss.push("area temuan");if(v("jml")&&!v("sat"))miss.push("satuan");
+  if(miss.length){say("bad","Lengkapi dulu: "+miss.join(", ")+".");return;}
+  const s=$("tqsave");s.disabled=true;s.textContent="Menyimpan...";
+  try{const rec={jenis:T.jenis};["tgl","area","kontak","produk","batch","jml","sat","kat","uraian","parah","ksebab","pic","sebab","segera","lanjut","target","ket"].forEach(k=>rec[k]=v(k));
+    if(T.jenis!=="Komplain Pelanggan")rec.kontak="";rec.flabel=TP.flabel||"";rec.ftemuan=TP.ftemuan||"";
+    const r=await call("saveTemuan",rec);$("tqf").reset();$("tq-tgl").value=todayIso();TP.flabel=TP.ftemuan="";["flabel","ftemuan"].forEach(k=>$("tq-"+k+"-p").replaceChildren());o.replaceChildren();
+    await loadTemuan();T.f="Semua";T.open=r.no;renderTList();tqTab("daftar");tqMsg("ok","Laporan "+r.no+" tersimpan.");window.scrollTo(0,0);}
+  catch(e){say("bad","Gagal menyimpan. "+errText(e));}
+  finally{s.disabled=false;s.textContent="Simpan laporan";}}
+document.querySelectorAll("#tqseg button").forEach(b=>b.onclick=()=>{tqMsg();tqTab(b.dataset.t);});
+document.querySelectorAll("#tqjenis button").forEach(b=>b.onclick=()=>tqJenis(b.dataset.j));
+$("tqq").addEventListener("input",e=>{T.q=e.target.value;renderTList();});
+$("tqf").addEventListener("submit",saveT);$("tq-tgl").value=todayIso();tqTab("daftar");tqJenis("Temuan QC");
 
 /* ---------- wire ---------- */
 $("tgl").value=todayIso();
