@@ -10,7 +10,7 @@ const TAB = 'Data Observasi';
 
 // Range yang boleh DIBACA halaman.
 const READ_OK = [
-  'Master!A5:G204', 'Master!K5:R40', "'Data Observasi'!A5:X2000",
+  'Master!A5:G204', 'Master!K5:R40', 'Master!K5:R204', 'Master!T4:T204', "'Data Observasi'!A5:X2000",
   'Rekap!B7:M51', 'Rekap!C3:E3', "'Job Load'!A11:I50"
 ];
 

@@ -136,6 +136,15 @@ label{display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--mut)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
 textarea{min-height:56px;resize:vertical}
 .q{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px}
+.fld{display:grid;gap:3px}
+.cb{position:relative}.cb input{padding-right:46px;text-overflow:ellipsis}
+.cb button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:14px;cursor:pointer}
+.cb ul{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);max-height:264px;overflow-y:auto;margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.cb li{padding:10px;border-radius:8px;font-size:15px;line-height:1.35;color:var(--ink);cursor:pointer}
+.cb li.on,.cb li:hover{background:var(--sunk)}.cb li[aria-selected=true]{font-weight:700}
+.cb li.no{color:var(--mut);cursor:default;background:none}
+.hint{font-size:12px;font-weight:600;color:var(--warn)}
+[aria-invalid=true]{border-color:var(--bad)}
 .info{display:flex;gap:6px;flex-wrap:wrap}
 .calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .calc div{border-radius:14px;padding:12px;color:#fff}
@@ -242,13 +251,14 @@ textarea{min-height:56px;resize:vertical}
     <div class="full info" id="jobinfo"></div>
     <label>Jam mulai<input type="time" id="mulai"></label>
     <label>Jam selesai<input type="time" id="selesai"></label>
-    <label class="full rmf" hidden>Raw material<input id="rm" list="rmlist" autocomplete="off" placeholder="Contoh: AYAM UTUH 1.6 (EKOR)"></label>
-    <label class="rmf" hidden>Qty raw material<div class="q"><input type="number" id="qrm" inputmode="decimal" min="0" step="any" placeholder="0"><select id="srm" aria-label="Satuan raw material"></select></div></label>
+    <div class="full fld rmf" hidden><label for="rm">Raw material</label><div class="cb"><input id="rm" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="rm-l" autocomplete="off" placeholder="Ketik atau pilih raw material"><button type="button" tabindex="-1" aria-label="Buka daftar">▾</button><ul id="rm-l" role="listbox" hidden></ul></div></div>
+    <label class="rmf" hidden>Qty raw material<div class="q"><input type="text" id="qrm" inputmode="decimal" autocomplete="off" placeholder="Contoh: 72,66"><select id="srm" aria-label="Satuan raw material"></select></div><span class="hint" id="qrm-h" hidden></span></label>
     <label class="rmf" hidden>Jumlah potong (opsional)<input type="number" id="pot" inputmode="numeric" min="1" step="1" placeholder="Contoh: 18"></label>
-    <label class="full"><span id="prodtxt">Produk / keterangan hasil</span><input id="prod" list="prodlist" autocomplete="off" placeholder="Contoh: IDN AYAM FILLET DADA ABU"></label>
-    <label class="full">Qty hasil<div class="q"><input type="number" id="qfg" inputmode="decimal" min="0" step="any" placeholder="0"><select id="sfg" aria-label="Satuan hasil"></select></div></label>
+    <div class="full fld"><label for="prod" id="prodtxt">Produk / keterangan hasil</label><div class="cb"><input id="prod" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="prod-l" autocomplete="off" placeholder="Ketik atau pilih finish good"><button type="button" tabindex="-1" aria-label="Buka daftar">▾</button><ul id="prod-l" role="listbox" hidden></ul></div><span class="hint" id="prod-h" hidden></span></div>
+    <label class="full">Qty hasil<div class="q"><input type="text" id="qfg" inputmode="decimal" autocomplete="off" placeholder="Contoh: 72,66"><select id="sfg" aria-label="Satuan hasil"></select></div><span class="hint" id="qfg-h" hidden></span></label>
     <label class="full">Keterangan (opsional)<textarea id="ket" placeholder="Catatan lain"></textarea></label>
   </div>
+  <div id="out" role="status" style="margin-top:12px"></div>
   <div class="btns"><button type="button" class="btn ghost" id="reset">Reset</button><button class="btn" type="submit" id="save">Simpan ke Google Sheet</button></div>
   </form>
   </div>
@@ -260,7 +270,6 @@ textarea{min-height:56px;resize:vertical}
       <div style="background:var(--yel);color:#111"><span>Capaian</span><b id="cPct">-</b></div>
     </div>
     <p class="sub" id="cNote" style="margin-top:10px"></p>
-    <div id="out" role="status" style="margin-top:10px"></div>
     <p class="sub">Setelah simpan, tanggal, pekerjaan, raw material dan jam tetap terisi agar cepat mencatat orang berikutnya. Data yang baru disimpan bisa dihapus dari daftar Data terakhir.</p>
   </div>
   </div>
@@ -312,7 +321,7 @@ textarea{min-height:56px;resize:vertical}
 <datalist id="tqprod"></datalist>
 </main>
 </div>
-<datalist id="rmlist"></datalist><datalist id="prodlist"></datalist>
+
 
 <script>
 {
@@ -321,8 +330,8 @@ const VIEWS=["input","ringkasan","papan","karyawan","temuan"];
 const BLN={jan:0,feb:1,mar:2,apr:3,mei:4,jun:5,jul:6,agu:7,agt:7,sep:8,okt:9,nov:10,des:11};
 const PAL=["#2f3fe0","#2c7a91","#e0483b","#1f9a62","#e08a14","#7d3c98","#c2185b","#00838f"];
 const $=id=>document.getElementById(id);
-const S={jobs:{},jobOrder:[],names:[],sat:[],rm:[],rows:[],mine:{},pcap:2000,belah:273,istA:780,istB:840,lastRow:4,rk:[],jk:[],per:[],who:"",kf:"Semua",q:""};
-let busy=false;
+const S={jobs:{},jobOrder:[],names:[],sat:[],rm:[],fg:[],rmAll:[],prodAll:[],rows:[],mine:{},pcap:2000,belah:273,istA:780,istB:840,lastRow:4,rk:[],jk:[],per:[],who:"",kf:"Semua",q:""};
+let busy=false,saving=false;
 /* ---------- server + login Google (sama seperti StokPas) ---------- */
 const API_URL="https://script.google.com/macros/s/AKfycby0rAuwX7OHF_Od4hSwl-ObyZ18AStyVVF8E2Tp6KAKCeFAqqkHBMtA4EfZYGw4a97U/exec";   // https://script.google.com/macros/s/.../exec
 const CLIENT_ID="504185838603-hnatj6j8iaqldfai0uv8p1l3jgrs5v6l.apps.googleusercontent.com";
@@ -392,25 +401,29 @@ function route(){
 
 /* ---------- load ---------- */
 async function loadMaster(){
-  const [m,k]=await Promise.all([get("Master!A5:G204"),get("Master!K5:R40")]);
+  const [m,k,t]=await Promise.all([get("Master!A5:G204"),get("Master!K5:R204"),get("Master!T4:T204")]);
   S.names=uniq(m.map(r=>r[0]));S.sat=uniq(m.map(r=>r[4]));S.rm=uniq(m.map(r=>r[6]));
   S.jobs={};S.jobOrder=[];
   k.forEach(r=>{const n=String(r[0]||"").trim();if(!n)return;S.jobs[n]={jenis:String(r[1]||""),sat:String(r[2]||""),std:num(r[3])};S.jobOrder.push(n);});
   k.forEach(r=>{const lab=String(r[6]||"");if(/^Kapasitas parting/i.test(lab))S.pcap=num(r[7])||2000;if(/belah 4/i.test(lab))S.belah=num(r[7])||273;
     if(/^Istirahat mulai/i.test(lab))S.istA=tmin(r[7])??S.istA;if(/^Istirahat selesai/i.test(lab))S.istB=tmin(r[7])??S.istB;});
-  const keep={nama:$("nama").value,job:$("job").value};
+  // pekerjaan yang hanya diketik di kolom C: jenis dan satuannya belum ada di kolom K:M
+  m.forEach(r=>{const n=String(r[2]||"").trim();if(n&&!S.jobs[n]){S.jobs[n]={jenis:"",sat:"",std:null};S.jobOrder.push(n);}});
+  // kolom T hanya dipakai kalau judulnya memang finish good (kolom Master bisa bergeser)
+  S.fg=/finish\s*good/i.test(String((t[0]||[])[0]||""))?uniq(t.slice(1).map(r=>r[0])):[];
+  const keep={};["nama","job","srm","sfg"].forEach(i=>keep[i]=$(i).value);
   fill($("nama"),S.names,"Pilih nama");
   const js=$("job");js.replaceChildren();const o0=el("option",null,"Pilih pekerjaan");o0.value="";js.append(o0);
-  [["RM → Hasil jadi","Dari raw material jadi hasil jadi"],["Hasil jadi saja","Hanya hasil jadi"]].forEach(([j,lab])=>{const g=document.createElement("optgroup");g.label=lab;
+  [["RM → Hasil jadi","Dari raw material jadi hasil jadi"],["Hasil jadi saja","Hanya hasil jadi"],["","Jenis belum diisi di Master"]].forEach(([j,lab])=>{const g=document.createElement("optgroup");g.label=lab;
     S.jobOrder.filter(n=>S.jobs[n].jenis===j).forEach(n=>{const o=el("option",null,n);o.value=n;g.append(o);});if(g.children.length)js.append(g);});
   const sat=S.sat.length?S.sat:["Kg","Ekor","Pack"];fill($("srm"),sat,"Satuan");fill($("sfg"),sat,"Satuan");
-  $("nama").value=keep.nama;$("job").value=keep.job;
+  Object.keys(keep).forEach(i=>$(i).value=keep[i]);
 }
 async function loadRows(){
   const v=await get(TAB+"!A5:X2000");
   let last=-1;v.forEach((r,i)=>{if(r&&(r[0]||r[1]||r[2]))last=i;});
   S.lastRow=5+last;S.rows=v;
-  dl("rmlist",uniq(S.rm.concat(v.map(r=>r&&r[8]))));dl("prodlist",uniq(v.map(r=>r&&r[11])));
+  S.rmAll=uniq(S.rm.concat(v.map(r=>r&&r[8])));S.prodAll=S.fg.length?S.fg:uniq(v.map(r=>r&&r[11]));
 }
 async function loadSum(){const [rk,per,jk]=await Promise.all([get("Rekap!B7:M51"),get("Rekap!C3:E3"),get("'Job Load'!A11:I50")]);S.rk=rk;S.per=per[0]||[];S.jk=jk;}
 function renderAll(){renderSum();renderRecent();renderBoard();renderPeople();}
@@ -548,23 +561,37 @@ function renderPeople(){
 /* ---------- form ---------- */
 function job(){return S.jobs[$("job").value]||null;}
 function isRM(){const j=job();return !!j&&j.jenis==="RM → Hasil jadi";}
+function noJenis(){const j=job();return !!j&&!j.jenis;}
+function showRM(){return isRM()||noJenis();}
+/* angka gaya Indonesia: "72,66" dan "72.66" = 72,66; "1.250" = 1250. null = kosong, NaN = tidak terbaca */
+function dec(id){let s=$(id).value.replace(/\s/g,"");if(!s)return null;
+  if(s.includes(","))s=/^\d{1,3}(\.\d{3})*,\d+$|^\d*,\d+$/.test(s)?s.replace(/\./g,"").replace(",","."):"x";
+  else if(isRibu(s))s=s.replace(/\./g,"");
+  return /^\d*\.?\d+$|^\d+\.$/.test(s)?Number(s):NaN;}
+function isRibu(s){return /^[1-9]\d{0,2}(\.\d{3})+$/.test(s);}
+function hint(id,t){const h=$(id+"-h");h.textContent=t;h.hidden=!t;}
+function qHint(id){const s=$(id).value.replace(/\s/g,""),v=dec(id);
+  hint(id,Number.isNaN(v)?"Angka tidak terbaca. Contoh: 72,66":isRibu(s)?"Dibaca "+v+" (ribuan). Kalau maksudnya desimal, tulis "+s.replace(".",",")+".":"");}
 function workMin(){const a=tmin($("mulai").value),b=tmin($("selesai").value);if(a==null||b==null||b<=a)return null;const ov=Math.max(0,Math.min(b,S.istB)-Math.max(a,S.istA));return b-a-ov;}
 function stdFor(){const j=job();if(!j)return null;const sat=isRM()?$("srm").value:$("sfg").value;
   if($("job").value==="Parting"&&sat==="Ekor"){const p=num($("pot").value);if(p)return p<=4?S.belah:Math.floor(S.pcap/p);}
   return (j.std&&sat===j.sat)?j.std:null;}
 function onJob(){
   const j=job(),box=$("jobinfo"),rm=isRM();box.replaceChildren();
-  document.querySelectorAll(".rmf").forEach(x=>x.hidden=!rm);
-  if(j){const a=el("span","chip",j.jenis);a.style.background=rm?"var(--org)":"var(--blue)";a.style.color="#fff";box.append(a,el("span","chip",j.std?("Standar "+nf0.format(j.std)+" "+j.sat+"/jam"+($("job").value==="Parting"?", ikut jumlah potong":"")):"Belum ada standar"));
-    if(j.sat){if(rm){if(!$("srm").value)$("srm").value=j.sat;}else $("sfg").value=j.sat;}}
+  document.querySelectorAll(".rmf").forEach(x=>x.hidden=!showRM());
+  if(j&&!j.jenis)box.append(el("span","chip warn","Jenis belum diisi di Master"));
+  else if(j){const a=el("span","chip",j.jenis);a.style.background=rm?"var(--org)":"var(--blue)";a.style.color="#fff";box.append(a,el("span","chip",j.std?("Standar "+nf0.format(j.std)+" "+j.sat+"/jam"+($("job").value==="Parting"?", ikut jumlah potong":"")):"Belum ada standar"));
+    if(j.sat){$(rm?"srm":"sfg").value=j.sat;}}
   $("prodtxt").textContent=j&&!rm?"Produk yang dikerjakan":"Produk / keterangan hasil";
   onChange();
 }
 function onChange(){
   const m=workMin();$("cMin").textContent=m==null?"-":nf0.format(m);
-  const rm=isRM(),q=num(rm?$("qrm").value:$("qfg").value),sat=rm?$("srm").value:$("sfg").value;
+  const rm=isRM(),q=dec(rm?"qrm":"qfg"),sat=rm?$("srm").value:$("sfg").value;
   const rate=(m&&q)?q*60/m:null,std=stdFor(),p=(rate!=null&&std)?rate/std:null;
   $("cRate").textContent=rate==null?"-":nf1.format(rate);$("cStd").textContent=std==null?"-":nf0.format(std);$("cPct").textContent=p==null?"-":nf0.format(p*100)+"%";
+  qHint("qrm");qHint("qfg");
+  const pv=$("prod").value.trim();hint("prod",pv&&S.fg.length&&!S.fg.includes(pv)?"Nama ini belum ada di daftar finish good (Master kolom T). Tetap bisa disimpan.":"");
   const notes=[],j=job();
   if(tmin($("mulai").value)!=null&&tmin($("selesai").value)!=null&&m==null)notes.push("Jam selesai harus setelah jam mulai.");
   if(j&&sat&&j.sat&&sat!==j.sat)notes.push("Satuan "+sat+" berbeda dengan satuan standar ("+j.sat+").");
@@ -572,28 +599,57 @@ function onChange(){
   if(m!=null)notes.push("Istirahat "+fmtT(S.istA)+"–"+fmtT(S.istB)+" tidak dihitung.");
   $("cNote").textContent=notes.join(" ");
 }
-function validate(){const e=[],rm=isRM();
-  if(!$("tgl").value)e.push("tanggal");if(!$("nama").value)e.push("nama");if(!$("job").value)e.push("pekerjaan");if(workMin()==null)e.push("jam mulai dan selesai");
-  if(rm){if(!$("rm").value.trim())e.push("raw material");if(!num($("qrm").value))e.push("qty raw material");if(!$("srm").value)e.push("satuan raw material");}
-  else{if(!num($("qfg").value))e.push("qty hasil");}
-  if(num($("qfg").value)&&!$("sfg").value)e.push("satuan hasil");return [...new Set(e)];}
+function validate(){const e=[],rm=isRM(),bad=(id,t)=>e.push([id,t]),q=id=>{const v=dec(id);return Number.isNaN(v)?(bad(id,"angka qty yang benar"),0):v;};
+  if(!$("tgl").value)bad("tgl","tanggal");if(!$("nama").value)bad("nama","nama");if(!$("job").value)bad("job","pekerjaan");
+  if(workMin()==null)bad(tmin($("mulai").value)==null?"mulai":"selesai","jam mulai dan selesai");
+  const a=showRM()?q("qrm"):null,b=q("qfg");
+  if(rm){if(!$("rm").value.trim())bad("rm","raw material");if(a===null)bad("qrm","qty raw material");}
+  else if(noJenis()){if(a===null&&b===null)bad("qfg","qty raw material atau qty hasil");}
+  else if($("job").value&&b===null)bad("qfg","qty hasil");
+  if((rm||a)&&!$("srm").value)bad("srm","satuan raw material");
+  if(b&&!$("sfg").value)bad("sfg","satuan hasil");return e;}
 function show(kind,parts){const o=$("out");o.replaceChildren();const d=el("div","msg "+kind);parts.forEach(p=>d.append(typeof p==="string"?document.createTextNode(p):p));o.append(d);}
 async function save(ev){
-  ev.preventDefault();if(busy)return;
-  const miss=validate();if(miss.length){show("bad",["Lengkapi dulu: "+miss.join(", ")+"."]);return;}
-  busy=true;$("save").disabled=true;$("save").textContent="Menyimpan...";
+  ev.preventDefault();if(saving)return;
+  document.querySelectorAll("#f [aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
+  const miss=validate();if(miss.length){miss.forEach(([i])=>$(i).setAttribute("aria-invalid","true"));show("bad",["Lengkapi dulu: "+[...new Set(miss.map(x=>x[1]))].join(", ")+"."]);return;}
+  saving=true;$("save").disabled=true;$("save").textContent="Menyimpan...";
   try{
-    const rm=isRM(),pot=rm?num($("pot").value):null,qfg=num($("qfg").value);
+    const rm=showRM(),pot=rm?num($("pot").value):null,qrm=rm?dec("qrm"):null,qfg=dec("qfg");
     const ket=[pot?("Potong "+pot):"",$("ket").value.trim()].filter(Boolean).join("; ");
     const res=await call("saveObs",{tgl:$("tgl").value,nama:$("nama").value,job:$("job").value,mulai:$("mulai").value,selesai:$("selesai").value,
-      rm:rm?$("rm").value.trim():"",qrm:rm?num($("qrm").value):"",srm:rm?$("srm").value:"",prod:$("prod").value.trim(),qfg:qfg==null?"":qfg,sfg:qfg==null?"":$("sfg").value,ket});
+      rm:rm?$("rm").value.trim():"",qrm:qrm==null?"":qrm,srm:qrm==null?"":$("srm").value,prod:$("prod").value.trim(),qfg:qfg==null?"":qfg,sfg:qfg==null?"":$("sfg").value,ket});
     const r=res.row;S.mine[r]=res.token;
     const b=res.back||[],cek=String(b[21]||"");
     show(cek==="OK"||!cek?"ok":"warn",[el("b",null,"Tersimpan di baris "+r+". "),(b[17]?"Output "+b[17]+" "+(b[16]||"")+"/jam":"")+(b[18]?", standar "+b[18]:"")+(b[19]?", capaian "+b[19]:"")+". Cek data: "+(cek||"-")]);
-    ["qrm","pot","qfg","ket"].forEach(id=>$(id).value="");$("nama").value="";$("nama").focus();
-    await refresh();onChange();
-  }catch(e){show("bad",["Gagal menyimpan. "+errText(e)]);}
-  finally{busy=false;$("save").disabled=false;$("save").textContent="Simpan ke Google Sheet";}
+    ["qrm","pot","qfg","ket"].forEach(id=>$(id).value="");$("nama").value="";$("nama").focus({preventScroll:true});onChange();
+    // data sudah tersimpan: gagal memuat ulang daftar tidak boleh terbaca sebagai gagal simpan
+    try{await refresh();}catch(e){$("out").firstChild.append(" Data terakhir belum ikut diperbarui, muat ulang halaman nanti.");}
+    onChange();
+  }catch(e){const t=errText(e);show("bad",["Gagal menyimpan. "+t+(/tersambung|terbaca|Server error/.test(t)?" Sebelum simpan lagi, cek Data terakhir supaya tidak dobel.":"")]);}
+  finally{saving=false;$("save").disabled=false;$("save").textContent="Simpan ke Google Sheet";}
+}
+/* kotak pilihan yang bisa diketik: cocokkan semua kata, urutan bebas */
+function combo(id,list){
+  const i=$(id),u=$(id+"-l"),b=i.nextElementSibling;let on=-1,all=false;
+  const nz=t=>t.toLowerCase().replace(/[^a-z0-9.]+/g," ").trim();
+  const close=()=>{u.hidden=true;on=-1;i.setAttribute("aria-expanded","false");i.removeAttribute("aria-activedescendant");};
+  const mark=n=>{const L=u.querySelectorAll("[role=option]");if(!L.length)return;on=(n+L.length)%L.length;L.forEach((x,k)=>x.classList.toggle("on",k===on));L[on].scrollIntoView({block:"nearest"});i.setAttribute("aria-activedescendant",L[on].id);};
+  const pick=v=>{i.value=v;i.removeAttribute("aria-invalid");close();onChange();};
+  const open=()=>{const w=all?[]:nz(i.value).split(" ").filter(Boolean),L=list().filter(v=>{const n=nz(v);return w.every(x=>n.includes(x));});on=-1;u.replaceChildren();
+    L.forEach((v,k)=>{const li=el("li",null,v);li.id=id+"-o"+k;li.setAttribute("role","option");li.setAttribute("aria-selected",String(v===i.value));li.addEventListener("click",()=>pick(v));u.append(li);});
+    if(!L.length)u.append(el("li","no",list().length?"Tidak ada yang cocok":"Daftar belum termuat"));
+    u.hidden=false;u.scrollTop=0;u.scrollIntoView({block:"nearest"});i.setAttribute("aria-expanded","true");};
+  u.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("mousedown",e=>e.preventDefault());
+  b.addEventListener("click",()=>{if(!u.hidden)return close();all=true;i.focus();open();});
+  i.addEventListener("focus",()=>i.select());
+  i.addEventListener("click",()=>{if(u.hidden){all=true;open();}});
+  i.addEventListener("input",()=>{all=false;open();onChange();});
+  i.addEventListener("blur",close);
+  i.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(u.hidden){all=true;open();}mark(e.key==="ArrowDown"?on+1:on<0?-1:on-1);}
+    else if(e.key==="Enter"&&!u.hidden){e.preventDefault();if(on>=0)pick(u.children[on].textContent);else close();}
+    else if(e.key==="Escape"&&!u.hidden){e.preventDefault();close();}});
 }
 async function undo(r,btn){
   if(btn.dataset.arm!=="1"){btn.dataset.arm="1";btn.textContent="Yakin hapus?";setTimeout(()=>{btn.dataset.arm="";btn.textContent="Hapus";},4000);return;}
@@ -706,7 +762,8 @@ $("tqf").addEventListener("submit",saveT);$("tq-tgl").value=todayIso();tqTab("da
 
 /* ---------- wire ---------- */
 $("tgl").value=todayIso();
-$("job").addEventListener("change",onJob);
+$("job").addEventListener("change",onJob);combo("rm",()=>S.rmAll);combo("prod",()=>S.prodAll);
+$("f").addEventListener("input",e=>e.target.removeAttribute("aria-invalid"));
 ["mulai","selesai","qrm","srm","pot","qfg","sfg"].forEach(id=>{$(id).addEventListener("input",onChange);$(id).addEventListener("change",onChange);});
 $("f").addEventListener("submit",save);
 $("reload").addEventListener("click",loadAll);

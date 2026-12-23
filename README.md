@@ -7,6 +7,7 @@ Alamat web: **https://operationkpi.github.io/observasiproduksi/**
 
 Menu: Input data (default), Ringkasan, Papan kerja, Karyawan, Temuan QC.
 Web hanya menulis kolom input di tab Data Observasi (A:C, E:F, I:O) pada baris kosong berikutnya.
+Pilihan produk diambil dari Master kolom T (Nama Finish Good), pekerjaan dari kolom K:N, raw material dari kolom G.
 Kolom rumus, Master, Rekap dan Job Load tidak pernah diubah. Tombol Hapus hanya untuk data yang baru
 disimpan oleh orang yang sama, maksimal 1 jam.
 
